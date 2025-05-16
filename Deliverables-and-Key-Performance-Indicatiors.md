@@ -1,7 +1,7 @@
 # Key Performance Indicators 
 | KPI | Description | Success Metric |
 |-----|-------------|----------------|
-| **1. Accurate Environmental Monitoring** | Environmental node (Thingy52) collects light, temperature, humidity, and air quality (TVOC/eCO₂) readings. | Sensor values are transmitted over BLE to the base node with <5% data loss; measurements match expected calibration ranges. |
+| **1. Accurate Environmental Monitoring** | Environmental node (Thingy52) collects temperature, humidity, and air quality (TVOC/eCO₂) readings. | Sensor values are transmitted over BLE to the base node with <5% data loss; measurements match expected calibration ranges. |
 | **2. Real-Time BLE Communication** | BLE transmission of environmental data from the Thingy52 to the base node occurs periodically and reliably. | Data updates received on base node every second with <200ms latency and consistent timestamps. |
 | **3. Entry/Exit Detection with Ultrasonic Sensors** | Base node accurately detects human movement and determines whether the greenhouse door is open or closed. | >90% accuracy in detecting door state with minimal false positives or missed triggers. |
 | **4. Soil Moisture Monitoring and Alerts** | Base node monitors soil moisture levels and notifies user when levels fall below a defined threshold. | Alerts are generated within 5 seconds of threshold breach and reflected on dashboard. |
@@ -13,7 +13,6 @@
 - Thingy52:
   - Temperature
   - Humidity
-  - Light
   - Air Quality (TVOC / eCO₂)
 - Base Node (NRF52840DK):
   - Ultrasonic sensor (entry/exit detection)
