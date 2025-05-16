@@ -20,8 +20,8 @@ The project uses **Bluetooth Low Energy (BLE)** in both **connected** (GATT-base
 
 The communication is structured around custom BLE GATT services and characteristics:
 
-| Direction | Source → Destination | Mode | Purpose |
-|-----------|----------------------|------|---------|
+| Direction | Source → Destination | Mode |
+|-----------|----------------------|------|
 | Thingy:52 → Base Node | BLE GATT Notify | Push periodic temperature, humidity, and CO₂ readings |
 | Base Node → Actuator Node | BLE GATT Write | Send control signals to open/close vents |
 | Base Node → PC | UART Serial | Send structured JSON for all readings, events, and control actions |
