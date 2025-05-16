@@ -5,7 +5,6 @@ The system operates on a **star topology** with the **Base Node (nRF52840DK)** a
 
 - **Mobile Node** (Thingy:52): Sensor source
 - **Actuator Node** (nRF52840DK + CRICKIT): Vent control
-- **Viewer Node** (M5 Core2): Visual alert interface
 - **PC** (Grafana + InfluxDB): Visualisation and logging over USB UART
 
 All embedded nodes communicate wirelessly via **Bluetooth Low Energy (BLE)**, while the base node communicates with the PC via **serial UART over USB**. The system uses a combination of BLE **GATT connections** and **advertising packets**, depending on the role.
