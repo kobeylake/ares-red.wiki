@@ -54,7 +54,8 @@ The communication is structured around custom BLE GATT services and characterist
 
 ---
 
-## Message Protocol
+## Message Protocol Diagram
+![communicationProtocolDiagram drawio](https://github.com/user-attachments/assets/9fc7bd9f-1ba0-4272-b5e1-787711a11b69)
 
 ### Sensor Data Packet (Thingy:52 → Base Node)
 
