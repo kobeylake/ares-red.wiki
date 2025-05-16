@@ -28,7 +28,7 @@ Communication between all nodes is done via **Bluetooth Low Energy (BLE)**.
 
 ## GATT Hierarchy
 
-## Environmental Node (Server)
+### Environmental Node (Server)
 
 **Environmental Sensor Service**  
 **Service UUID:** `A1000000-1234-5678-9ABC-DEF123456789`
@@ -44,7 +44,7 @@ Environmental data is sent periodically (e.g., every 1 second) using BLE notific
 
 ---
 
-## Base Node (Client & Server)
+### Base Node (Client & Server)
 
 **Vent Control Service**  
 **Service UUID:** `A2000000-1234-5678-9ABC-DEF123456789`
