@@ -2,7 +2,7 @@
 The following section provides a high-level overview of the system architecture, showing how different embedded nodes interact to ensure smooth operation of the intelligent greenhouse monitoring and control system. The system uses a combination of Bluetooth and serial communication to collect, fuse, and visualize environmental data.
 
 See the following diagram for an overview of the system architecture:
-![image](https://github.com/user-attachments/assets/7fbc04de-008e-4309-ab63-007a977cd4cf)
+![image](https://github.com/user-attachments/assets/bb42f4f2-89ce-47f1-beec-4c9a387eba26)
 
 # System Nodes
 ## Base Node
