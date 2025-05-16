@@ -10,5 +10,4 @@
 | **Viewer Display (M5 Core2)** | Create a live environmental viewer on the M5 Core2 showing temperature, humidity, and other key metrics for local feedback and alerts. |
 | **Message Protocol Definition** | Design and document the BLE communication protocol, including packet formats, sensor IDs, and update frequency between nodes. |
 | **System Testing and Debugging** | Perform full system tests to ensure all sensors, BLE links, and actuator controls work together reliably. Debug timing, data loss, or response delays. |
-| **Documentation and Wiki Finalisation** | Complete the GitHub wiki with all required diagrams (block, flowcharts, DIKW), equipment list, KPI definitions, and system descriptions. |
 | **Demo Preparation** | Build and rehearse a full demo walkthrough showing end-to-end functionality: data capture, wireless comms, visualisation, and actuator response. |
