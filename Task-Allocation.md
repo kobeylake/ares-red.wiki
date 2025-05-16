@@ -4,7 +4,7 @@
 
 | Task | Description |
 |------|-------------|
-| **Sensor Integration** | Integrate environmental sensors (temperature, humidity, light, eCO₂/TVOC) on the Thingy52, and soil moisture + ultrasonic sensors on the base node. Ensure reliable and calibrated data collection. |
+| **Sensor Integration** | Integrate environmental sensors (temperature, humidity, eCO₂/TVOC) on the Thingy52, and soil moisture + ultrasonic sensors on the base node. Ensure reliable and calibrated data collection. |
 | **BLE Comms Setup (Thingy52 → Base)** | Establish Bluetooth Low Energy (BLE) communication from the Thingy52 to the NRF52840DK base node. Ensure periodic and accurate transmission of environmental readings. |
 | **BLE Comms Setup (Base → Actuating Node)** | Set up BLE communication from the base node to the actuating NRF52840DK, enabling control commands (e.g., open vents) based on environmental thresholds. |
 | **Vent Control System** | Program the actuating node with logic to open/close vents using servo motors powered by the CRICKIT board in response to temperature and eCO₂ levels.  |
