@@ -1,73 +1,67 @@
-## Basic Overview
 
-The Smart Automated Greenhouse System consists of three core nodes:
+## Network Topology
 
-- **Environmental Node** (Thingy52): Collects temperature, humidity, light, and air quality data.
-- **Base Node** (NRF52840DK): Receives data from the environmental node, monitors soil moisture and entry/exit via ultrasonic sensors, and relays control messages.
-- **Actuating Node** (NRF52840DK + CRICKIT): Controls ventilation via servo motors based on thresholds for temperature and CO₂.
+The system operates on a **star topology** with the **Base Node (nRF52840DK)** at the centre, coordinating communication between:
 
-Communication between all nodes is done via **Bluetooth Low Energy (BLE)**.
+- **Mobile Node** (Thingy:52): Sensor source
+- **Actuator Node** (nRF52840DK + CRICKIT): Vent control
+- **Viewer Node** (M5 Core2): Visual alert interface
+- **PC** (Grafana + InfluxDB): Visualisation and logging over USB UART
 
----
-
-## GAP Roles
-
-**State 1 – Thingy52 → Base Node**
-
-- Thingy52 acts as the **GAP Peripheral**.
-- Base Node acts as the **GAP Central**.
-- Periodically sends environmental sensor data to the base.
-
-**State 2 – Base Node → Actuating Node**
-
-- Base Node acts as the **GAP Central**.
-- Actuating Node acts as the **GAP Peripheral**.
-- Sends control commands to open or close vents when thresholds are exceeded.
+All embedded nodes communicate wirelessly via **Bluetooth Low Energy (BLE)**, while the base node communicates with the PC via **serial UART over USB**. The system uses a combination of BLE **GATT connections** and **advertising packets**, depending on the role.
 
 ---
 
-## GATT Hierarchy
+## Communication Protocol
 
-### Environmental Node (Server)
+The project uses **Bluetooth Low Energy (BLE)** in both **connected** (GATT-based) and **advertising-based** modes to support sensor reporting, control commands, and alert forwarding.
 
-**Environmental Sensor Service**  
-**Service UUID:** `A1000000-1234-5678-9ABC-DEF123456789`
+### BLE GATT Structure
 
-| Characteristic | UUID | Purpose |
-|----------------|------|---------|
-| Temperature Notify | `A1000001-1234-5678-9ABC-DEF123456789` | Sends temperature readings |
-| Humidity Notify | `A1000002-1234-5678-9ABC-DEF123456789` | Sends humidity readings |
-| Light Notify | `A1000003-1234-5678-9ABC-DEF123456789` | Sends ambient light levels |
-| eCO₂/TVOC Notify | `A1000004-1234-5678-9ABC-DEF123456789` | Sends air quality measurements |
+The communication is structured around custom BLE GATT services and characteristics:
 
-Environmental data is sent periodically (e.g., every 1 second) using BLE notifications.
+| Direction | Source → Destination | Mode | Purpose |
+|-----------|----------------------|------|---------|
+| Thingy:52 → Base Node | BLE GATT Notify | Push periodic temperature, humidity, and CO₂ readings |
+| Base Node → Actuator Node | BLE GATT Write | Send control signals to open/close vents |
+| Base Node → PC | UART Serial | Send structured JSON for all readings, events, and control actions |
+| Base Node → Viewer (M5 Core2) | BLE Advertise or Serial | Send alerts or status messages for local display |
+
+### Mobile Node (Thingy:52)
+
+- Acts as a **BLE Peripheral**.
+- Periodically sends sensor data (temperature, humidity, eCO₂/TVOC) to the base node via **GATT notifications**.
+- Operates on I²C internally to interface with onboard sensors.
+
+### Base Node (nRF52840)
+
+- Acts as both a **BLE Central** (to receive from Thingy:52) and **BLE Peripheral** (to send to the actuator node).
+- Performs **data fusion and control logic** based on temperature, gas, and door state inputs.
+- Sends processed control packets to the actuator node using BLE **GATT Write**.
+- Forwards all sensor and event data over **UART serial** to the PC, formatted in JSON (for use in InfluxDB and Grafana).
+- Sends alerts or system states to the viewer (either via BLE or serial passthrough).
+
+### Actuator Node (nRF52840 + CRICKIT)
+
+- Acts as a **BLE Peripheral**, receiving commands from the base node.
+- Executes control commands for **servo motor actuation** (open/close vents).
+- Feedback or acknowledgements may be supported via BLE Notify if required.
+
+### Viewer Node (M5 Core2)
+
+- Passively receives alerts or states from the base node (via BLE or serial).
+- Displays real-time messages or status alerts for greenhouse personnel.
 
 ---
 
-### Base Node (Client & Server)
+## Message Protocol
 
-**Vent Control Service**  
-**Service UUID:** `A2000000-1234-5678-9ABC-DEF123456789`
-
-| Characteristic | UUID | Purpose |
-|----------------|------|---------|
-| Control Command TX (Write) | `A2000001-1234-5678-9ABC-DEF123456789` | Sends commands to the actuator (e.g., OPEN_VENT, CLOSE_VENT) |
-| Status RX (Notify) | `A2000002-1234-5678-9ABC-DEF123456789` | Receives status feedback from the actuator node (e.g., vent position) |
-
-The base node processes incoming sensor data and sends actuation commands when required.
-
----
-
-## Message Protocol Overview
-
-Environmental node sends a compact data packet to the base node using this structure:
+### Sensor Data Packet (Thingy:52 → Base Node)
 
 ```c
 typedef struct {
-    uint8_t packet_type;     // 0x01 = Sensor Update
-    float temperature;       // Celsius
-    float humidity;          // %
-    uint16_t light_level;    // Lux
-    uint16_t eco2;           // ppm
-    uint16_t tvoc;           // ppb
-} env_data_packet_t;
+    float temperature;     // °C
+    float humidity;        // %RH
+    uint16_t eco2;         // ppm
+    uint16_t tvoc;         // ppb
+} sensor_data_packet_t;
