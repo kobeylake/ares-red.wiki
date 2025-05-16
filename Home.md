@@ -9,4 +9,4 @@ Calculations / data fusion based on the measured environmental parameters will b
 This project is proudly brought to you by:
 * Kobey Lake: 47430974
 * James Lowe: 47442575
-* Samuel Perkins:
+* Samuel Perkins: 47429606
