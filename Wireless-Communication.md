@@ -55,13 +55,3 @@ The communication is structured around custom BLE GATT services and characterist
 
 ## Message Protocol Diagram
 ![communicationProtocolDiagram drawio](https://github.com/user-attachments/assets/9fc7bd9f-1ba0-4272-b5e1-787711a11b69)
-
-### Sensor Data Packet (Thingy:52 → Base Node)
-
-```c
-typedef struct {
-    float temperature;     // °C
-    float humidity;        // %RH
-    uint16_t eco2;         // ppm
-    uint16_t tvoc;         // ppb
-} sensor_data_packet_t;
