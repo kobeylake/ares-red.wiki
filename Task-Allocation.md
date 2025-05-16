@@ -1,5 +1,7 @@
 ## Project Task List
 
+![image](https://github.com/user-attachments/assets/a0167f67-e422-454a-a4ea-03965c2d6fc7)
+
 | Task | Description |
 |------|-------------|
 | **Sensor Integration** | Integrate environmental sensors (temperature, humidity, light, eCO₂/TVOC) on the Thingy52, and soil moisture + ultrasonic sensors on the base node. Ensure reliable and calibrated data collection. |
