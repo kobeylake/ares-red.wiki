@@ -1,20 +1,28 @@
 # System Overview
+The following section provides a high-level overview of the system architecture, showing how different embedded nodes interact to ensure smooth operation of the intelligent greenhouse monitoring and control system. The system uses a combination of Bluetooth and serial communication to collect, fuse, and visualize environmental data.
+
 See the following diagram for an overview of the system architecture:
 ![image](https://github.com/user-attachments/assets/7fbc04de-008e-4309-ab63-007a977cd4cf)
 
 # System Nodes
 ## Base Node
-Using a nRF52840dk
+**Platform:** nRF52840dk
+
+**Function:** The base node acts as the central control unit of the system. It collects data from both mobile and local sensors and performs data fusion and decision-making algorithms to determine actuator control signals. It also interfaces with the PC for data logging and visualization.
 
 ## Mobile node
-Using a Thingy52
+**Platform:** Thingy52
+
+**Function:** The mobile node serves as a remote environmental sensing unit. It collects key environmental parameters and transmits them periodically to the base node via BLE.
+
+
 
 ## Actuating node
-Using a nRF52840dk and CRIKIT for power supply
+**Platform:** nRF52840dk and CRIKIT for power supply
 
 ## Viewer Node
-Using a M5 Core2
+**Platform:** M5 Core2
 
 ## Dashboard
-Using Grafana and InfluxDB 
+**Platform:** PC using Grafana and InfluxDB 
 
