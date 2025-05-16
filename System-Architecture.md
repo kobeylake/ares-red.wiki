@@ -15,20 +15,44 @@ See the following diagram for an overview of the system architecture:
 
 **Function:** The mobile node serves as a remote environmental sensing unit. It collects key environmental parameters and transmits them periodically to the base node via BLE.
 
-**Responsabilities Include:** 
+**Responsibilities Include:** 
 * Temperature
 * Humidity
 * eC02
-
+* BLE transmission
 
 ## Actuating node
 **Platform:** nRF52840dk and CRIKIT for power supply
 
+**Function:** The actuator node physically manipulates greenhouse elements based on decisions made by the base node. It uses servo motors powered via the CRICKIT and receives control signals over GPIO.
+
+**Responsibilities Include:**
+
+* Drive servo motors to open/close greenhouse vents
+* Receive actuator commands from the base node
+* Maintain Bluetooth connectivity for status updates
+
 ## Viewer Node
 **Platform:** M5 Core2
 
+**Function:** The viewer node acts as a mobile display unit, showing real-time alerts and system statuses based on Bluetooth messages received from the base or actuator nodes.
+
+**Responsibilities Include:**
+
+* Visual display of warnings, alerts, or recommended actions
+* Displays basic sensor data
+* Receives data via Bluetooth from PC
+
 ## Dashboard
 **Platform:** PC using Grafana and InfluxDB 
+
+**Function:** This node serves as the main interface for system monitoring. It provides visual dashboards of all collected and fused sensor data, letting users observe trends over time.
+
+**Responsibilities Include:**
+
+* Real-time graphing of all sensor values
+* Historical data logging via InfluxDB
+* Communication with the base node over USB UART using JSON packets
 
 ## DIKW Pyramid Abstraction
 
@@ -46,8 +70,6 @@ Raw readings collected from various sensors:
 
 These values are sampled periodically (e.g., every second) and transmitted over BLE.
 
----
-
 ### Information
 
 Raw data is processed into structured, contextualised values:
@@ -59,8 +81,6 @@ Raw data is processed into structured, contextualised values:
 
 This layer turns raw sensor outputs into human-readable, categorised states using thresholds and lookup rules.
 
----
-
 ### Knowledge
 
 The system fuses sensor states using decision logic and a Kalman filter to make informed control decisions:
@@ -70,8 +90,6 @@ The system fuses sensor states using decision logic and a Kalman filter to make 
 - Apply **data smoothing** to reduce noise and prevent erratic actuator toggling.
 
 At this level, the system combines and interprets multiple pieces of information to decide when to act and how.
-
----
 
 ### Wisdom
 
@@ -83,5 +101,3 @@ The system behaves intelligently based on long-term and high-confidence patterns
 - Learn from environmental responses and avoid redundant commands through adaptive thresholding (future expansion potential).
 
 This layer reflects the **governing principles and refined judgement** built into the control strategy, enabling sustainable, efficient greenhouse management.
-
----
