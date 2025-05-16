@@ -15,6 +15,10 @@ See the following diagram for an overview of the system architecture:
 
 **Function:** The mobile node serves as a remote environmental sensing unit. It collects key environmental parameters and transmits them periodically to the base node via BLE.
 
+**Responsabilities Include:** 
+* Temperature
+* Humidity
+* eC02
 
 
 ## Actuating node
