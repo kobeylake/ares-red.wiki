@@ -9,3 +9,29 @@
 | **6. Visualisation and Logging** | Dashboard (Grafana/M5 Core2) displays historical and real-time environmental and system data. | Continuous visual logging with <2s refresh rate, user-friendly layout, and sensor data accuracy confirmed via cross-verification. |
 
 # Technology used 
+**Sensors:**
+- Thingy52:
+  - Temperature
+  - Humidity
+  - Light
+  - Air Quality (TVOC / eCO₂)
+- Base Node (NRF52840DK):
+  - Ultrasonic sensor (entry/exit detection)
+  - Soil moisture sensor
+
+**Actuators:**
+- Servo motors powered via CRICKIT (for vent control)
+- M5 Core2 display for real-time mobile user feedback
+
+**Wireless Communication:**
+- Bluetooth Low Energy (BLE)
+  - Thingy52 → Base Node
+  - Base Node → Actuating Node
+
+**Processing & Logic:**
+- Threshold-based logic for environmental control (e.g., vent opening)
+- Optional Kalman filter for smoothing sensor readings
+
+**Dashboard:**
+- **Grafana**: Time-series visualisation of environmental parameters
+- **M5 Core2 GUI**: Local, real-time system status display
