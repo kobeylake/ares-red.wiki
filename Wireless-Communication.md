@@ -24,7 +24,7 @@ The communication is structured around custom BLE GATT services and characterist
 | Thingy:52 → Base Node | BLE GATT Notify | Push periodic temperature, humidity, and CO₂ readings |
 | Base Node → Actuator Node | BLE GATT Write | Send control signals to open/close vents |
 | Base Node → PC | UART Serial | Send structured JSON for all readings, events, and control actions |
-| Base Node → Viewer (M5 Core2) | BLE Advertise or Serial | Send alerts or status messages for local display |
+| PC → Viewer (M5 Core2) | BLE Advertise | Send alerts or status messages for local display |
 
 ### Mobile Node (Thingy:52)
 
