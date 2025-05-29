@@ -26,8 +26,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
 | PC 1 → PC 3 (Viewer/Grafana)  | MQTT over TCP/IP             | Broker communication    | Visualise real-time sensor and actuator data                 |
 | PC 2 → Base Node              | UART CLI                     | Shell commands          | Control ultrasonic, servo mode, and sensor overrides         |
 
----
-
 ### Mobile Node (Thingy:52)
 
 - **Role**: BLE Broadcaster  
@@ -37,8 +35,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
   - CO₂ (eCO₂/TVOC)  
 - **Communication**: BLE Advertising  
 - **Sensor Interface**: I²C
-
----
 
 ### Base Node (nRF52840-DK) – Connected to **PC 2 (CLI Terminal)**
 
@@ -54,8 +50,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
   - BLE Advertising (to Actuator Node)  
   - UART CLI for real-time control from PC 2
 
----
-
 ### Actuator Node (nRF52840 + CRICKIT) – Connected to **PC 1 (MQTT Publisher)**
 
 - **Role**: BLE Scanner  
@@ -66,8 +60,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
 - **Communication**:
   - BLE (input from Base Node)  
   - UART (output to PC 1)
-
----
 
 ### PC 1 – **MQTT Publisher (Windows)**
 
@@ -80,8 +72,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
   - UART (inbound from Actuator Node)  
   - MQTT (outbound to PC 3)
 
----
-
 ### PC 2 – **CLI Interface (Ubuntu/WSL)**
 
 - **Role**: Manual Control Interface  
@@ -91,8 +81,6 @@ The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, a
     - `servo_mode auto/manual`  
     - `sensor_override <CO2> <TEMP>`  
 - **Communication**: UART Shell
-
----
 
 ### PC 3 – **Dashboard Viewer (Grafana + InfluxDB)**
 
