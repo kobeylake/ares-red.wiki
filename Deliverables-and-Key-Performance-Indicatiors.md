@@ -1,36 +1,43 @@
 # Key Performance Indicators 
+
 | KPI | Description | Success Metric |
 |-----|-------------|----------------|
-| **1. Accurate Environmental Monitoring** | Environmental node (Thingy52) collects temperature, humidity, and air quality (TVOC/eCO₂) readings. | Sensor values are transmitted over BLE to the base node with <5% data loss; measurements match expected calibration ranges. |
-| **2. Real-Time BLE Communication** | BLE transmission of environmental data from the Thingy52 to the base node occurs periodically and reliably. | Data updates received on base node every second with <200ms latency and consistent timestamps. |
-| **3. Entry/Exit Detection with Ultrasonic Sensors** | Base node accurately detects human movement and determines whether the greenhouse door is open or closed. | >90% accuracy in detecting door state with minimal false positives or missed triggers. |
-| **4. Soil Moisture Monitoring and Alerts** | Base node monitors soil moisture levels and notifies user when levels fall below a defined threshold. | Alerts are generated within 5 seconds of threshold breach and reflected on dashboard. |
-| **5. Intelligent Ventilation Control via Sensor Fusion** | Actuating node opens/closes vents based on a fused evaluation of temperature, CO₂ levels, and door state. A Kalman filter is used to stabilise control input. | Vents adjust within 3 seconds of fused control signal crossing thresholds; no erratic toggling; control logic accounts for door being closed. |
-| **6. Visualisation and Logging** | Dashboard (Grafana/M5 Core2) displays both real-time and historical environmental and control state data. | Continuous visual logging with <2s refresh rate; accuracy validated by sensor cross-verification and system behaviour. |
+| **1. Accurate Environmental Monitoring** | Thingy:52 node collects temperature, humidity, and air quality (eCO₂) readings. | Sensor values are broadcast via BLE advertising with <5% packet loss and within valid calibration ranges. |
+| **2. Reliable BLE Communication** | BLE advertising used from Thingy:52 to base node, and from base to actuator node, ensures timely transmission. | Data received every 1–2 seconds with <200ms processing delay on receiving node. |
+| **3. Distance Sensing for Presence Detection** | Base node uses an ultrasonic sensor to detect proximity events or door state. | >90% detection accuracy with filtered values to avoid noise; stable results under test conditions. |
+| **4. Intelligent Vent Control** | Base node calculates servo angle using sensor fusion (CO₂ + temperature), sends angle over BLE to actuator node. | Actuator node receives BLE packet and updates vent servo within 2 seconds; smooth transitions with optional manual override. |
+| **5. Real-Time MQTT Publishing** | Actuator node forwards JSON packets received via BLE to Windows PC, which publishes to Mosquitto broker. | JSON packets printed over UART and published to MQTT within 1 second of BLE receipt. |
+| **6. Visualisation and Logging** | Grafana dashboard on third PC visualises environmental data via MQTT subscription. | Dashboard reflects live data with ≤2s delay; matches JSON packets; supports cross-verification with CLI. |
+| **7. Command Line Interface (CLI)** | Shell interface on Ubuntu PC allows control over sensor fusion mode, ultrasonic toggling, and manual servo settings. | Commands execute instantly (<100ms latency); override modes visibly impact system behaviour. |
+| **8. BLE Payload Parsing and JSON Formatting** | Custom 12-byte BLE advertising packets parsed and converted to JSON on actuator node. | JSON output is correctly structured and printed over UART every cycle with 100% parsing reliability. |
 
-# Technology used 
+# Technology Used
+
 **Sensors:**
-- Thingy52:
+- **Thingy:52**
   - Temperature
   - Humidity
-  - Air Quality (TVOC / eCO₂)
-- Base Node (NRF52840DK):
-  - Ultrasonic sensor (entry/exit detection)
-  - Soil moisture sensor
+  - Air Quality (eCO₂)
+- **Base Node (nRF52840DK)**
+  - Ultrasonic sensor (for proximity/distance sensing)
+  - Soil moisture sensor *(not implemented in final design)*
 
 **Actuators:**
-- Servo motors powered via CRICKIT (for vent control)
-- M5 Core2 display for real-time mobile user feedback
+- Servo motors powered via **Adafruit CRICKIT**
+- Angle set using sensor fusion or CLI override
+- **M5 Core2** originally considered as a display but replaced by PC dashboard
 
 **Wireless Communication:**
-- Bluetooth Low Energy (BLE)
-  - Thingy52 → Base Node
-  - Base Node → Actuating Node
+- **Bluetooth Low Energy (BLE)**
+  - Thingy:52 → Base Node (advertising)
+  - Base Node → Actuator Node (advertising)
 
 **Processing & Logic:**
-- Threshold-based logic for environmental control (e.g., vent opening)
-- Optional Kalman filter for smoothing sensor readings
+- Sensor fusion algorithm based on CO₂ + temperature to determine vent angle
+- CLI interface to toggle ultrasonic sensing, override sensor values, and switch manual/auto modes
+- Manual control of angle and data spoofing for testing
 
-**Dashboard:**
-- **Grafana**: Time-series visualisation of environmental parameters
-- **M5 Core2 GUI**: Local, real-time system status display
+**Data Forwarding & Dashboard:**
+- **UART over USB**: Base and actuator nodes connected to separate PCs
+- **Mosquitto MQTT Broker**: Hosted on Windows PC connected to actuator node
+- **Grafana Dashboard**: Real-time visualisation of JSON-formatted packets from actuator node
