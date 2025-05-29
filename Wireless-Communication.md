@@ -1,13 +1,12 @@
 
 ## Network Topology
 
-The system operates on a **star topology** with the **Base Node (nRF52840DK)** at the centre, coordinating communication between:
+The system operates on a **star topology** with the **Base Node (nRF52840DK)** acting as the central coordinator. Communication is as follows:
 
-- **Mobile Node** (Thingy:52): Sensor source
-- **Actuator Node** (nRF52840DK + CRICKIT): Vent control
-- **PC** (Grafana + InfluxDB): Visualisation and logging over USB UART
-
-All embedded nodes communicate wirelessly via **Bluetooth Low Energy (BLE)**, while the base node communicates with the PC via **serial UART over USB**. The system uses a combination of BLE **GATT connections** and **advertising packets**, depending on the role.
+- **Mobile Node** (Thingy:52): Acts as the environmental sensor source, periodically broadcasting data (Co2, temperature, humidity) via BLE advertising. 
+- **Base Node** (nRF52840-DK): Scans for mobile node advertisements, calculates a control servo angle, and rebroadcasts a JSON-formatted packet containing all sensor data and angle over BLE advertising. It is also connected via USB UART to a PC running a shell interface for debugging and configuration.
+- **Actuator Node** (nRF52840DK + CRICKIT): Receives JSON packets via BLE, decodes the data, updates the vent angle via a PWM-controlled servo, and forwards the JSON data over UART to a Windows PC for MQTT publishing.
+- **PC** (Grafana + InfluxDB + Mosquitto Broker): Connected to the Actuator Node via UART. Runs Python scripts that read UART data and publish to MQTT, allowing real-time visualisation and logging in Grafana.
 
 ---
 
