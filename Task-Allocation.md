@@ -4,12 +4,14 @@
 
 | Task | Description |
 |------|-------------|
-| **Sensor Integration** | Integrate environmental sensors (temperature, humidity, eCO₂/TVOC) on the Thingy52, and soil moisture + ultrasonic sensors on the base node. Ensure reliable and calibrated data collection. |
-| **BLE Comms Setup (Thingy52 → Base)** | Establish Bluetooth Low Energy (BLE) communication from the Thingy52 to the NRF52840DK base node. Ensure periodic and accurate transmission of environmental readings. |
-| **BLE Comms Setup (Base → Actuating Node)** | Set up BLE communication from the base node to the actuating NRF52840DK, enabling control commands (e.g., open vents) based on environmental thresholds. |
-| **Vent Control System** | Program the actuating node with logic to open/close vents using servo motors powered by the CRICKIT board in response to temperature and eCO₂ levels.  |
-| **Dashboard Integration (Grafana)** | Implement a Grafana dashboard to log and visualise historical sensor data from the greenhouse in real-time. Ensure clear, responsive UI. |
-| **Viewer Display (M5 Core2)** | Create a live environmental viewer on the M5 Core2 showing temperature, humidity, and other key metrics for local feedback and alerts. |
-| **Message Protocol Definition** | Design and document the BLE communication protocol, including packet formats, sensor IDs, and update frequency between nodes. |
-| **System Testing and Debugging** | Perform full system tests to ensure all sensors, BLE links, and actuator controls work together reliably. Debug timing, data loss, or response delays. |
-| **Demo Preparation** | Build and rehearse a full demo walkthrough showing end-to-end functionality: data capture, wireless comms, visualisation, and actuator response. |
+| **Sensor Integration** | Integrated environmental sensors (temperature, humidity, eCO₂) on the Thingy:52. Base node ultrasonic sensor was used for proximity/distance measurement (soil moisture sensor was not used). |
+| **BLE Comms Setup (Thingy:52 → Base)** | Used BLE **advertising mode** from Thingy:52 to periodically broadcast sensor readings. Base node scanned and parsed data without GATT connections. |
+| **Data Fusion + Angle Calculation** | Implemented control logic on the base node to calculate a servo angle from CO₂ and temperature inputs. Also allowed manual override and sensor spoofing via Zephyr CLI. |
+| **BLE Comms Setup (Base → Actuating Node)** | Sent JSON-formatted BLE **advertising packets** from the base node to the actuator node, which parsed the payload and applied the servo angle. |
+| **Vent Control System** | Actuator node controlled a servo via CRICKIT PWM, updated continuously based on angle received from BLE advertisements. |
+| **PC CLI Interface (Ubuntu)** | Implemented Zephyr Shell CLI interface for enabling/disabling the ultrasonic sensor, switching servo modes, and overriding sensor data in real time. |
+| **MQTT Publishing (Windows PC)** | PC connected to the actuator node over UART. Parsed and published BLE JSON packets to a Mosquitto MQTT broker for visualisation. |
+| **Dashboard Integration (Grafana)** | Viewer PC subscribed to MQTT broker and visualised JSON data using Grafana. Enabled real-time monitoring of environmental state and vent control. |
+| **Message Protocol Definition** | Defined compact custom manufacturer-specific BLE advertising payload format (co2, humidity, temp, angle, distance). Used consistent JSON structure over UART and MQTT. |
+| **System Testing and Debugging** | Conducted staged system integration tests across all nodes. Debugged UART port conflicts, shell/BLE concurrency issues, and Mosquitto networking. |
+| **Demo Preparation** | Developed a full multi-PC demo showing sensor broadcast, base node fusion logic, servo actuation, and MQTT-based visualisation. CLI and fallback modes were also showcased. |
