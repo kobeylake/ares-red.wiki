@@ -9,49 +9,99 @@ The system operates on a **star topology** with the **Base Node (nRF52840DK)** a
 
 - **Actuator Node** (nRF52840DK + CRICKIT): Receives JSON packets via BLE, decodes the data, updates the vent angle via a PWM-controlled servo, and forwards the JSON data over UART to a Windows PC for MQTT publishing.
 
-- **PC** (Grafana + InfluxDB + Mosquitto Broker): Connected to the Actuator Node via UART. Runs Python scripts that read UART data and publish to MQTT, allowing real-time visualisation and logging in Grafana.
+- **PC's 1-3** (Grafana + InfluxDB + Mosquitto Broker): Connected to the Actuator Node via UART. Runs Python scripts that read UART data and publish to MQTT, allowing real-time visualisation and logging in Grafana.
+
+---
+## Communication Protocol
+
+The project uses **Bluetooth Low Energy (BLE)** in **advertising-based mode**, along with **UART serial** and **MQTT over TCP/IP**, to support multi-node data flow, actuation, and real-time visualisation. The system is distributed across **three PCs**, each with a dedicated role.
+
+### Communication Structure
+
+| Direction                     | Source → Destination         | Mode                    | Purpose                                                       |
+|------------------------------|------------------------------|-------------------------|---------------------------------------------------------------|
+| Thingy:52 → Base Node         | BLE Advertising              | Broadcast sensor data   | Periodic broadcast of temperature, humidity, and CO₂         |
+| Base Node → Actuator Node     | BLE Advertising (JSON)       | Sensor + angle payload  | Transmit fused sensor data and servo angle                   |
+| Actuator Node → PC 1          | UART Serial                  | JSON to PC              | Forward JSON packets over serial to MQTT publisher           |
+| PC 1 → PC 3 (Viewer/Grafana)  | MQTT over TCP/IP             | Broker communication    | Visualise real-time sensor and actuator data                 |
+| PC 2 → Base Node              | UART CLI                     | Shell commands          | Control ultrasonic, servo mode, and sensor overrides         |
 
 ---
 
-## Communication Protocol
-
-The project uses **Bluetooth Low Energy (BLE)** in both **connected** (GATT-based) and **advertising-based** modes to support sensor reporting, control commands, and alert forwarding.
-
-### BLE GATT Structure
-
-The communication is structured around custom BLE GATT services and characteristics:
-
-| Direction | Source → Destination | Mode |
-|-----------|----------------------|------|
-| Thingy:52 → Base Node | BLE GATT Notify | Push periodic temperature, humidity, and CO₂ readings |
-| Base Node → Actuator Node | BLE GATT Write | Send control signals to open/close vents |
-| Base Node → PC | UART Serial | Send structured JSON for all readings, events, and control actions |
-| PC → Viewer (M5 Core2) | BLE Advertise | Send alerts or status messages for local display |
-
 ### Mobile Node (Thingy:52)
 
-- Acts as a **BLE Peripheral**.
-- Periodically sends sensor data (temperature, humidity, eCO₂/TVOC) to the base node via **GATT notifications**.
-- Operates on I²C internally to interface with onboard sensors.
+- **Role**: BLE Broadcaster  
+- **Function**: Periodically advertises:
+  - Temperature  
+  - Humidity  
+  - CO₂ (eCO₂/TVOC)  
+- **Communication**: BLE Advertising  
+- **Sensor Interface**: I²C
 
-### Base Node (nRF52840)
+---
 
-- Acts as both a **BLE Central** (to receive from Thingy:52) and **BLE Peripheral** (to send to the actuator node).
-- Performs **data fusion and control logic** based on temperature, gas, and door state inputs.
-- Sends processed control packets to the actuator node using BLE **GATT Write**.
-- Forwards all sensor and event data over **UART serial** to the PC, formatted in JSON (for use in InfluxDB and Grafana).
-- Sends alerts or system states to the viewer (either via BLE or serial passthrough).
+### Base Node (nRF52840-DK) – Connected to **PC 2 (CLI Terminal)**
 
-### Actuator Node (nRF52840 + CRICKIT)
+- **Role**: BLE Scanner + Broadcaster  
+- **Functions**:
+  - Scans BLE packets from Thingy:52  
+  - Performs sensor fusion to compute servo angle  
+  - Broadcasts JSON including:
+    - Temp, Humidity, CO₂  
+    - Ultrasonic distance  
+    - Computed angle  
+- **Communication**:
+  - BLE Advertising (to Actuator Node)  
+  - UART CLI for real-time control from PC 2
 
-- Acts as a **BLE Peripheral**, receiving commands from the base node.
-- Executes control commands for **servo motor actuation** (open/close vents).
-- Feedback or acknowledgements may be supported via BLE Notify if required.
+---
 
-### Viewer Node (M5 Core2)
+### Actuator Node (nRF52840 + CRICKIT) – Connected to **PC 1 (MQTT Publisher)**
 
-- Passively receives alerts or states from the base node (via BLE or serial).
-- Displays real-time messages or status alerts for greenhouse personnel.
+- **Role**: BLE Scanner  
+- **Functions**:
+  - Parses BLE advertisements from Base Node  
+  - Controls servo via PWM using received angle  
+  - Sends JSON over UART to PC  
+- **Communication**:
+  - BLE (input from Base Node)  
+  - UART (output to PC 1)
+
+---
+
+### PC 1 – **MQTT Publisher (Windows)**
+
+- **Role**: MQTT Bridge  
+- **Functions**:
+  - Reads JSON from Actuator Node over UART  
+  - Publishes data to local Mosquitto MQTT broker  
+- **Tools**: Python (Paho MQTT), Mosquitto  
+- **Communication**:
+  - UART (inbound from Actuator Node)  
+  - MQTT (outbound to PC 3)
+
+---
+
+### PC 2 – **CLI Interface (Ubuntu/WSL)**
+
+- **Role**: Manual Control Interface  
+- **Functions**:
+  - Sends control commands to Base Node via Zephyr Shell:
+    - `ultrasonic_on`, `ultrasonic_off`  
+    - `servo_mode auto/manual`  
+    - `sensor_override <CO2> <TEMP>`  
+- **Communication**: UART Shell
+
+---
+
+### PC 3 – **Dashboard Viewer (Grafana + InfluxDB)**
+
+- **Role**: Real-time Visualisation  
+- **Functions**:
+  - Subscribes to MQTT broker  
+  - Visualises sensor data and control state  
+  - May optionally display local alerts  
+- **Communication**: MQTT over Wi-Fi
 
 ---
 
