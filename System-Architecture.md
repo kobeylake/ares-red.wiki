@@ -5,99 +5,97 @@ See the following diagram for an overview of the system architecture:
 ![image](https://github.com/user-attachments/assets/bb42f4f2-89ce-47f1-beec-4c9a387eba26)
 
 # System Nodes
+
 ## Base Node
-**Platform:** nRF52840dk
+**Platform:** nRF52840DK  
+**PC Connection:** Ubuntu (CLI control)
 
-**Function:** The base node acts as the central control unit of the system. It collects data from both mobile and local sensors and performs data fusion and decision-making algorithms to determine actuator control signals. It also interfaces with the PC for data logging and visualization.
+**Function:**  
+Acts as the central controller. It scans BLE advertisements from the mobile node, performs sensor fusion (e.g., CO₂ + temperature to calculate angle), and advertises structured packets to the actuator node. A shell interface allows manual control and overrides.
 
-## Mobile node
-**Platform:** Thingy52
+**Responsibilities:**
+- Receive sensor data via BLE advertising from the Thingy:52
+- Calculate servo angle using sensor fusion logic
+- Advertise data packets (including angle) to actuator node
+- Interface with a PC via USB UART for shell commands
+- Enable/disable sensors and override values using CLI
 
-**Function:** The mobile node serves as a remote environmental sensing unit. It collects key environmental parameters and transmits them periodically to the base node via BLE.
+---
 
-**Responsibilities Include:** 
-* Temperature
-* Humidity
-* eC02
-* BLE transmission
+## Mobile Node
+**Platform:** Thingy:52
 
-## Actuating node
-**Platform:** nRF52840dk and CRIKIT for power supply
+**Function:**  
+Serves as the environmental sensing unit. It periodically collects temperature, humidity, and eCO₂, then advertises these readings over BLE in manufacturer-specific format.
 
-**Function:** The actuator node physically manipulates greenhouse elements based on decisions made by the base node. It uses servo motors powered via the CRICKIT and receives control signals over GPIO.
+**Responsibilities:**
+- Collect:
+  - Temperature (°C)
+  - Humidity (%RH)
+  - eCO₂ (ppm)
+- Format and broadcast readings via BLE advertisements every second
+- Operate on internal I²C for sensor interfacing
 
-**Responsibilities Include:**
+---
 
-* Drive servo motors to open/close greenhouse vents
-* Receive actuator commands from the base node
-* Maintain Bluetooth connectivity for status updates
+## Actuator Node
+**Platform:** nRF52840DK + Adafruit CRICKIT  
+**PC Connection:** Windows (MQTT Publisher)
+
+**Function:**  
+Scans BLE advertisements from the base node, extracts control data (angle, sensor readings), and updates the servo accordingly. Also converts BLE data to JSON and prints to UART for MQTT publication on a Windows PC.
+
+**Responsibilities:**
+- Scan for BLE advertising packets from the base node
+- Parse sensor readings and servo angle
+- Print JSON-formatted data over UART
+- Drive servo motor via CRICKIT based on received angle
+
+---
 
 ## Viewer Node
-**Platform:** M5 Core2
+**Platform:** *(Deprecated – replaced with Windows PC + Grafana)*
 
-**Function:** The viewer node acts as a mobile display unit, showing real-time alerts and system statuses based on Bluetooth messages received from the base or actuator nodes.
+**Function:**  
+Initially planned to passively display system alerts and live status. Later replaced by a Windows PC displaying live data via MQTT and Grafana.
 
-**Responsibilities Include:**
+---
 
-* Visual display of warnings, alerts, or recommended actions
-* Displays basic sensor data
-* Receives data via Bluetooth from PC
+## Dashboard PC
+**Platform:** Windows PC running Mosquitto + Grafana  
+**Function:**  
+Receives UART data from actuator node, publishes it to MQTT broker, and logs/display via Grafana.
 
-## Dashboard
-**Platform:** PC using Grafana and InfluxDB 
+**Responsibilities:**
+- Run Mosquitto MQTT broker
+- Subscribe to actuator node’s JSON messages
+- Visualise data in Grafana dashboards
+- Act as final display layer for environmental monitoring
 
-**Function:** This node serves as the main interface for system monitoring. It provides visual dashboards of all collected and fused sensor data, letting users observe trends over time.
-
-**Responsibilities Include:**
-
-* Real-time graphing of all sensor values
-* Historical data logging via InfluxDB
-* Communication with the base node over USB UART using JSON packets
+---
 
 ## DIKW Pyramid Abstraction
 
-The DIKW (Data–Information–Knowledge–Wisdom) pyramid helps structure the greenhouse system’s operation from raw sensor inputs to intelligent control decisions. This abstraction is critical to explain how the system transforms low-level readings into meaningful environmental actions.
+![image](https://github.com/user-attachments/assets/d4b6d738-895d-43d9-bde6-27592007aee8)
 
 ### Data
-
-Raw readings collected from various sensors:
-
-- **Temperature** in °C (from Thingy:52)
-- **CO₂ concentration** in ppm (from Thingy:52)
-- **Humidity** in %RH (from Thingy:52)
-- **Soil moisture** as a voltage or % (from base node)
-- **Ultrasonic distance** in cm (to detect if the door is open or closed)
-
-These values are sampled periodically (e.g., every second) and transmitted over BLE.
+- Temperature, CO₂, Humidity from Thingy:52
+- Ultrasonic distance (door detection) from Base Node
+- Servo angle determined by fusion algorithm
 
 ### Information
-
-Raw data is processed into structured, contextualised values:
-
-- **Temperature Category** → *Low / Normal / High*
-- **CO₂ Level** → *Safe / Elevated / Hazardous*
-- **Door State** → *Open / Closed* (based on ultrasonic threshold)
-- **Soil Moisture Level** → *Dry / Optimal / Wet*
-
-This layer turns raw sensor outputs into human-readable, categorised states using thresholds and lookup rules.
+- Categorised states (e.g., “High Temp”, “Door Closed”)
+- BLE-encoded packets containing structured sensor readings
 
 ### Knowledge
-
-The system fuses sensor states using decision logic and a Kalman filter to make informed control decisions:
-
-- When **temperature is high**, **CO₂ is elevated**, and **the door is closed**, trigger **ventilation**.
-- If **soil moisture is low**, raise a **watering alert** on the M5 Core2.
-- Apply **data smoothing** to reduce noise and prevent erratic actuator toggling.
-
-At this level, the system combines and interprets multiple pieces of information to decide when to act and how.
+- Fusion-based decision-making:
+  - Only ventilate if CO₂ is high **and** door is closed
+  - Manual override disables fusion
+- Uses CLI commands to manage sensor and logic behaviour
 
 ### Wisdom
+- Prevent redundant actuator toggling (e.g., if door is open)
+- Delay closing until CO₂ stabilises
+- Facilitate operator insight via Grafana trend visualisation
+- Future potential for adaptive learning (e.g., dynamic thresholds)
 
-The system behaves intelligently based on long-term and high-confidence patterns:
-
-- Avoid opening vents unnecessarily when the door is already open (ineffective airflow).
-- Delay vent closing until CO₂ levels have stabilised after ventilation.
-- Allow the user to monitor trends via Grafana to make manual interventions (e.g., watering, vent overrides).
-- Learn from environmental responses and avoid redundant commands through adaptive thresholding (future expansion potential).
-
-This layer reflects the **governing principles and refined judgement** built into the control strategy, enabling sustainable, efficient greenhouse management.
