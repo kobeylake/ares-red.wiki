@@ -39,7 +39,7 @@ Serves as the environmental sensing unit. It periodically collects temperature, 
 ---
 
 ## Actuator Node
-**Platform:** nRF52840DK + Adafruit CRICKIT  
+**Platform:** nRF52840DK  
 **PC Connection:** Windows (MQTT Publisher)
 
 **Function:**  
@@ -49,7 +49,7 @@ Scans BLE advertisements from the base node, extracts control data (angle, senso
 - Scan for BLE advertising packets from the base node
 - Parse sensor readings and servo angle
 - Print JSON-formatted data over UART
-- Drive servo motor via CRICKIT based on received angle
+- Drive servo motor based on received angle
 
 ---
 
